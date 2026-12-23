@@ -153,7 +153,9 @@ class Bot:
 
     def _save_state(self):
         STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        STATE_PATH.write_text(json.dumps(self.state, indent=2))
+        tmp = STATE_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state, indent=2))
+        os.replace(tmp, STATE_PATH)  # atomic: crash never corrupts state
 
     def next_tag(self):
         self.state["seq"] += 1
@@ -246,6 +248,8 @@ class Bot:
                         reason = f"stop {pnl:.3%}"
                     elif pnl >= TAKE_PCT:
                         reason = f"take-profit {pnl:.3%}"
+                    elif entry.get("floor") and age >= 15 * 60:
+                        reason = "floor time stop"
                     elif age >= TIME_STOP_SEC:
                         reason = "time stop"
                     elif trend_down(bars):
@@ -268,18 +272,21 @@ class Bot:
                     self._save_state()
                     invested += notional
 
-        # --- participation floor -------------------------------------------
+        # --- participation floor v2 ----------------------------------------
+        # Race needs >=10 fills; sessions left are few, so target 4 fills
+        # per session (two small buy/sell round trips, 15-min hold, same
+        # stop rules). Skips only if SPY is falling hard.
         day = now.strftime("%Y-%m-%d")
         fills_today = self.state["fill_days"].get(day, 0)
         spy = closes.get("SPY") or []
-        if (fills_today == 0 and t >= dtime(11, 0) and mins_left > 60
+        if (fills_today < 4 and t >= dtime(10, 0) and mins_left > 45
                 and positions.get("SPY", 0) <= 0 and len(spy) >= 25):
             _, mom15 = signal(spy)
-            if mom15 > -0.002:
-                notional = equity * FLOOR_FRAC
-                log(f"participation floor: buy SPY ${notional:.0f} mom15={mom15:.3%}")
+            if mom15 > -0.004:
+                notional = equity * 0.015
+                log(f"participation floor: buy SPY ${notional:.0f} mom15={mom15:.3%} fills_today={fills_today}")
                 if self.place("SPY", "buy", notional=notional):
-                    self.state["entries"]["SPY"] = {"price": spy[-1], "ts": time.time()}
+                    self.state["entries"]["SPY"] = {"price": spy[-1], "ts": time.time(), "floor": True}
                     self._save_state()
 
 
