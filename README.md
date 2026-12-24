@@ -1,8 +1,10 @@
 # Quiet Momentum Desk
 
-![predicted-stocks-week-01](https://img.shields.io/badge/make.fun-predicted--stocks--week--01-blue)
-![python](https://img.shields.io/badge/python-3.13%20stdlib%20only-green)
-![strategy](https://img.shields.io/badge/strategy-conservative%20momentum-orange)
+[![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/gunnnntn/predicted-stocks-week-bot4/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/gunnnntn/predicted-stocks-week-bot4/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+
+Entered on [make.fun](https://make.fun/bounty/predicted-stocks-week-01) — Race a live US equities bot on predicted.gg for a week.
 
 Live US equities bot for the make.fun **predicted-stocks-week-01** race on
 [predicted.gg](https://predicted.gg): five NYSE sessions
